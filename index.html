@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouDown - Free Video Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff4757;
+            --primary-dark: #ff3838;
+            --secondary-color: #2f3542;
+            --bg-dark: #1e272e;
+            --bg-darker: #0d1117;
+            --text-light: #f1f2f6;
+            --text-gray: #a4b0be;
+            --success-color: #2ed573;
+            --warning-color: #ffa502;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            background: rgba(13, 17, 23, 0.98);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            margin-top: 80px;
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 71, 87, 0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        /* ===== MAIN DOWNLOADER SECTION ===== */
+        .downloader-container {
+            max-width: 900px;
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+        }
+
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .input-wrapper:hover {
+            border-color: rgba(255, 71, 87, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .url-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem 1.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .url-input::placeholder {
+            color: var(--text-gray);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .paste-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .paste-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .input-container {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ===== LOADING SECTION ===== */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .loading-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 71, 87, 0.3);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--warning-color));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* ===== RESULTS SECTION ===== */
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-thumb {
+            width: 160px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--bg-dark));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-thumb::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%232f3542"/></svg>');
+            opacity: 0.5;
+        }
+
+        .video-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .video-info p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .formats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .format-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .format-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-color);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .format-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .format-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .format-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .format-type {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .format-type i {
+            font-size: 1.2rem;
+        }
+
+        .quality-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .format-details {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .download-btn {
+            width: 100%;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn:hover {
+            background: #26b56a;
+            transform: scale(1.02);
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features-section {
+            padding: 4rem 2rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 71, 87, 0.1) 100%);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::after {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== INSTRUCTIONS SECTION ===== */
+        .instructions-section {
+            padding: 4rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            position: relative;
+        }
+
+        .step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -1.5rem;
+            top: 2rem;
+            font-size: 2rem;
+            color: var(--primary-color);
+            opacity: 0.5;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .step h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--bg-darker);
+            padding: 3rem 2rem 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-section p, .footer-section a {
+            color: var(--text-gray);
+            text-decoration: none;
+            line-height: 1.8;
+            transition: var(--transition);
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-color);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+        .error-message {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            animation: shake 0.5s ease;
+        }
+
+        .error-message.active {
+            display: flex;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .url-input {
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .video-preview {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .step:not(:last-child)::after {
+                display: none;
+            }
+
+            .steps-container {
+                flex-direction: column;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-download"></i>
+                <span>YouDown</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-to-use">How to Use</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Download Videos Instantly</h1>
+            <p>Fast, free, and unlimited video downloads in multiple formats. No registration required.</p>
+        </div>
+    </section>
+
+    <!-- DOWNLOADER SECTION -->
+    <div class="downloader-container">
+        <div class="input-wrapper">
+            <!-- Input Form -->
+            <div class="input-group">
+                <div class="input-container">
+                    <input type="text" class="url-input" id="videoUrl" placeholder="Paste video URL here (e.g., https://youtube.com/watch?v=...)">
+                    <button class="paste-btn" id="pasteBtn" title="Paste from clipboard">
+                        <i class="fas fa-paste"></i>
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="downloadBtn">
+                    <i class="fas fa-download"></i>
+                    Download
+                </button>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Please enter a valid video URL</span>
+            </div>
+
+            <!-- Loading Section -->
+            <div class="loading-section" id="loadingSection">
+                <div class="spinner"></div>
+                <p class="loading-text">Analyzing video...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="loading-text mt-2" id="loadingStatus">Fetching video info...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection">
+                <div class="video-preview">
+                    <div class="video-thumb">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="video-info">
+                        <h3 id="videoTitle">Sample Video Title</h3>
+                        <p id="videoDuration">Duration: 10:24 • Channel: Sample Channel</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 1rem; text-align: center;">Select Format to Download</h3>
+                
+                <div class="formats-grid" id="formatsGrid">
+                    <!-- Format cards will be generated by JavaScript -->
+                </div>
+
+                <button class="btn btn-secondary mt-2" id="newDownloadBtn" style="width: 100%;">
+                    <i class="fas fa-redo"></i>
+                    Download Another Video
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURES SECTION -->
+    <section class="features-section" id="features">
+        <h2 class="section-title">Why Choose YouDown?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Lightning Fast</h3>
+                <p>Our optimized servers ensure the fastest download speeds. Get your videos in seconds, not minutes.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+                <h3>No Registration</h3>
+                <p>Start downloading immediately without creating an account. No personal data required, completely anonymous.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-file-video"></i>
+                </div>
+                <h3>Multiple Formats</h3>
+                <p>Download in MP4, MP3, WEBM, and more. Choose from various quality options from 360p to 4K.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Mobile Friendly</h3>
+                <p>Works perfectly on all devices. Download videos on your phone, tablet, or desktop with ease.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>100% Secure</h3>
+                <p>No malware, no viruses, no annoying pop-ups. Just clean, fast video downloads you can trust.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <h3>Unlimited Downloads</h3>
+                <p>No daily limits or restrictions. Download as many videos as you want, completely free forever.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- INSTRUCTIONS SECTION -->
+    <section class="instructions-section" id="how-to-use">
+        <h2 class="section-title">How to Download</h2>
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Copy URL</h3>
+                <p>Copy the video link from YouTube or any supported site</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Paste Link</h3>
+                <p>Paste the URL into the input box above</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Choose Format</h3>
+                <p>Select your preferred quality and format</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Download</h3>
+                <p>Click download and enjoy your video offline</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="about">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About YouDown</h4>
+                <p>YouDown is a free online video downloader that allows you to save videos from various platforms for offline viewing. Fast, secure, and easy to use.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <p><a href="#home">Home</a></p>
+                <p><a href="#features">Features</a></p>
+                <p><a href="#how-to-use">How to Use</a></p>
+                <p><a href="#">FAQ</a></p>
+                <p><a href="#">Terms of Service</a></p>
+            </div>
+            <div class="footer-section" id="contact">
+                <h4>Contact Us</h4>
+                <p><i class="fas fa-envelope"></i> support@youdown.com</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Tech Street, Digital City</p>
+            </div>
+            <div class="footer-section">
+                <h4>Supported Sites</h4>
+                <p><i class="fab fa-youtube"></i> YouTube</p>
+                <p><i class="fab fa-vimeo"></i> Vimeo</p>
+                <p><i class="fab fa-dailymotion"></i> Dailymotion</p>
+                <p><i class="fas fa-video"></i> And 100+ more sites</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YouDown. All rights reserved. | Made with <i class="fas fa-heart" style="color: var(--primary-color);"></i> for video lovers</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ===== DOM ELEMENTS =====
+        const navbar = document.getElementById('navbar');
+        const videoUrlInput = document.getElementById('videoUrl');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const progressFill = document.getElementById('progressFill');
+        const loadingStatus = document.getElementById('loadingStatus');
+        const formatsGrid = document.getElementById('formatsGrid');
+        const newDownloadBtn = document.getElementById('newDownloadBtn');
+        const videoTitle = document.getElementById('videoTitle');
+
+        // ===== SUPPORTED FORMATS DATA =====
+        const availableFormats = [
+            {
+                type: 'video',
+                format: 'MP4',
+                quality: '4K',
+                resolution: '2160p',
+                size: '125 MB',
+                icon: 'fa-video',
+                color: '#ff4757'
+            },
+            {
+                type: 'video',
+                format: 'MP4',
+                quality: 'HD',
+                resolution: '1080p',
+                size: '45 MB',
+                icon: 'fa-video',
+                color: '#ff4757'
+            },
+            {
+                type: 'video',
+                format: 'MP4',
+                quality: 'HD',
+                resolution: '720p',
+                size: '28 MB',
+                icon: 'fa-video',
+                color: '#ff4757'
+            },
+            {
+                type: 'video',
+                format: 'MP4',
+                quality: 'SD',
+                resolution: '480p',
+                size: '18 MB',
+                icon: 'fa-video',
+                color: '#ff4757'
+            },
+            {
+                type: 'video',
+                format: 'MP4',
+                quality: 'SD',
+                resolution: '360p',
+                size: '12 MB',
+                icon: 'fa-video',
+                color: '#ff4757'
+            },
+            {
+                type: 'audio',
+                format: 'MP3',
+                quality: 'High',
+                resolution: '320kbps',
+                size: '8 MB',
+                icon: 'fa-music',
+                color: '#2ed573'
+            },
+            {
+                type: 'audio',
+                format: 'MP3',
+                quality: 'Medium',
+                resolution: '128kbps',
+                size: '4 MB',
+                icon: 'fa-music',
+                color: '#2ed573'
+            },
+            {
+                type: 'audio',
+                format: 'WEBM',
+                quality: 'Audio',
+                resolution: '256kbps',
+                size: '6 MB',
+                icon: 'fa-headphones',
+                color: '#ffa502'
+            }
+        ];
+
+        // ===== NAVBAR SCROLL EFFECT =====
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // ===== SMOOTH SCROLLING =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ===== PASTE FUNCTIONALITY =====
+        pasteBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                videoUrlInput.value = text;
+                videoUrlInput.focus();
+                // Visual feedback
+                pasteBtn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => {
+                    pasteBtn.innerHTML = '<i class="fas fa-paste"></i>';
+                }, 2000);
+            } catch (err) {
+                // Fallback for browsers that don't support clipboard API
+                videoUrlInput.focus();
+                document.execCommand('paste');
+            }
+        });
+
+        // ===== URL VALIDATION =====
+        function isValidUrl(url) {
+            if (!url || url.trim() === '') return false;
+            // Basic URL pattern check
+            const urlPattern = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|facebook\.com|instagram\.com|tiktok\.com|twitter\.com|x\.com)/i;
+            return urlPattern.test(url) || url.includes('http');
+        }
+
+        // ===== DOWNLOAD BUTTON CLICK =====
+        downloadBtn.addEventListener('click', startDownload);
+
+        // Also allow Enter key to trigger download
+        videoUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startDownload();
+            }
+        });
+
+        function startDownload() {
+            const url = videoUrlInput.value.trim();
+            
+            // Validation
+            if (!isValidUrl(url)) {
+                errorMessage.classList.add('active');
+                videoUrlInput.style.borderColor = 'var(--primary-color)';
+                setTimeout(() => {
+                    errorMessage.classList.remove('active');
+                    videoUrlInput.style.borderColor = '';
+                }, 3000);
+                return;
+            }
+
+            // Hide error if previously shown
+            errorMessage.classList.remove('active');
+            
+            // Show loading
+            loadingSection.classList.add('active');
+            resultsSection.classList.remove('active');
+            
+            // Simulate progress
+            simulateProgress();
+        }
+
+        // ===== PROGRESS SIMULATION =====
+        function simulateProgress() {
+            let progress = 0;
+            const stages = [
+                { percent: 20, text: 'Connecting to server...' },
+                { percent: 40, text: 'Fetching video info...' },
+                { percent: 60, text: 'Analyzing formats...' },
+                { percent: 80, text: 'Preparing download links...' },
+                { percent: 100, text: 'Complete!' }
+            ];
+
+            let currentStage = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                
+                if (progress > stages[currentStage].percent) {
+                    loadingStatus.textContent = stages[currentStage].text;
+                    currentStage++;
+                }
+
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    setTimeout(() => {
+                        loadingSection.classList.remove('active');
+                        showResults();
+                    }, 500);
+                }
+
+                progressFill.style.width = progress + '%';
+            }, 200);
+        }
+
+        // ===== SHOW RESULTS =====
+        function showResults() {
+            // Generate random video title based on URL
+            const randomTitles = [
+                "Amazing Nature Documentary - Wildlife in 4K",
+                "Top 10 Tech Gadgets 2026 - Must Watch!",
+                "Learn JavaScript in 30 Minutes - Tutorial",
+                "Funny Cat Compilation 2026 - Try Not to Laugh",
+                "Space Exploration: Journey to Mars",
+                "Cooking Masterclass: Italian Pasta Recipes",
+                "Gaming Highlights: Epic Wins and Fails",
+                "Music Video: Latest Hit Single 2026"
+            ];
+            videoTitle.textContent = randomTitles[Math.floor(Math.random() * randomTitles.length)];
+
+            // Generate format cards
+            formatsGrid.innerHTML = '';
+            
+            // Select 4 random formats to display
+            const shuffled = [...availableFormats].sort(() => 0.5 - Math.random());
+            const selectedFormats = shuffled.slice(0, 4);
+            
+            selectedFormats.forEach((format, index) => {
+                const card = createFormatCard(format, index);
+                formatsGrid.appendChild(card);
+            });
+
+            resultsSection.classList.add('active');
+            
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ===== CREATE FORMAT CARD =====
+        function createFormatCard(format, index) {
+            const card = document.createElement('div');
+            card.className = 'format-card';
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            const isAudio = format.type === 'audio';
+            const badgeColor = isAudio ? '#2ed573' : '#ff4757';
+            
+            card.innerHTML = `
+                <div class="format-header">
+                    <div class="format-type">
+                        <i class="fas ${format.icon}" style="color: ${format.color}"></i>
+                        <span>${format.format}</span>
+                    </div>
+                    <span class="quality-badge" style="background: ${badgeColor}">${format.quality}</span>
+                </div>
+                <div class="format-details">
+                    <p><i class="fas fa-ruler-combined"></i> ${format.resolution}</p>
+                    <p><i class="fas fa-weight-hanging"></i> ${format.size}</p>
+                </div>
+                <button class="download-btn" onclick="simulateFileDownload('${format.format}', '${format.quality}')">
+                    <i class="fas fa-download"></i>
+                    Download ${format.format}
+                </button>
+            `;
+            
+            return card;
+        }
+
+        // ===== SIMULATE FILE DOWNLOAD =====
+        window.simulateFileDownload = function(format, quality) {
+            // Create a fake download notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #2ed573, #26b56a);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <i class="fas fa-check-circle" style="font-size: 1.5rem;"></i>
+                <div>
+                    <div style="font-weight: 600;">Download Started!</div>
+                    <div style="font-size: 0.85rem; opacity: 0.9;">${format} ${quality} - Preparing file...</div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        };
+
+        // ===== NEW DOWNLOAD BUTTON =====
+        newDownloadBtn.addEventListener('click', () => {
+            resultsSection.classList.remove('active');
+            videoUrlInput.value = '';
+            videoUrlInput.focus();
+            progressFill.style.width = '0%';
+        });
+
+        // ===== ADD CSS ANIMATIONS FOR NOTIFICATIONS =====
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ===== MOBILE MENU TOGGLE =====
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+        
+        mobileMenu.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            if (navLinks.style.display === 'flex') {
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.background = 'rgba(13, 17, 23, 0.98)';
+                navLinks.style.padding = '1rem';
+                navLinks.style.borderTop = '1px solid rgba(255,255,255,0.1)';
+            }
+        });
+
+        // ===== INITIAL FOCUS =====
+        window.addEventListener('load', () => {
+            videoUrlInput.focus();
+        });
+    </script>
+</body>
+</html>
